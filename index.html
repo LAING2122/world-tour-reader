@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5EFE4" id="meta-theme-color" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>世界巡回魔术师 · 在线阅读</title>
+  <style>
+    :root {
+      --bg: #F5EFE4;
+      --surface: #EFE7D8;
+      --card: #FAF6EE;
+      --text: #26221E;
+      --muted: #786E62;
+      --border: rgba(60, 45, 28, 0.12);
+      --accent: #8C3A2B;
+      --accent-soft: rgba(140, 58, 43, 0.10);
+      --code-bg: rgba(46, 107, 78, 0.11);
+      --code-fg: #1F6343;
+      --shadow: 0 10px 30px rgba(38, 30, 20, 0.08);
+      --reader-font: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --ui-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-size: 18px;
+      --line-height: 1.92;
+    }
+
+    [data-theme="light"] {
+      --bg: #F8F9FA;
+      --surface: #EEF0F3;
+      --card: #FFFFFF;
+      --text: #1F2329;
+      --muted: #646A73;
+      --border: rgba(31, 35, 41, 0.10);
+      --accent: #2B5B84;
+      --accent-soft: rgba(43, 91, 132, 0.10);
+      --code-bg: rgba(24, 121, 78, 0.10);
+      --code-fg: #18794E;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="green"] {
+      --bg: #E5EFE6;
+      --surface: #DAE7DC;
+      --card: #EDF5EE;
+      --text: #1E2B22;
+      --muted: #5C7061;
+      --border: rgba(30, 43, 34, 0.11);
+      --accent: #2D6A4F;
+      --accent-soft: rgba(45, 106, 79, 0.12);
+      --code-bg: rgba(45, 106, 79, 0.14);
+      --code-fg: #1B4332;
+      --shadow: 0 10px 28px rgba(20, 40, 25, 0.07);
+    }
+
+    [data-theme="dark"] {
+      --bg: #15171A;
+      --surface: #1D2025;
+      --card: #1A1D22;
+      --text: #CCC8C0;
+      --muted: #85817A;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #D49B6A;
+      --accent-soft: rgba(212, 155, 106, 0.14);
+      --code-bg: rgba(74, 181, 129, 0.14);
+      --code-fg: #6FD09E;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+    }
+
+    [data-font="sans"] {
+      --reader-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ui-font);
+      transition: background-color 0.22s ease, color 0.22s ease;
+      min-height: 100vh;
+    }
+
+    /* 进度细条 */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      z-index: 90;
+      background: transparent;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    /* 顶部导航栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 70;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.25s ease;
+    }
+    .topbar.hidden-bar {
+      transform: translateY(-100%);
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .brand-btn:hover { background: var(--surface); }
+    .top-chapter-label {
+      font-size: 13px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      text-align: center;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+
+    /* 首页书架封面视图 */
+    .home-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .hero-banner {
+      width: 100%;
+      aspect-ratio: 16 / 7.5;
+      object-fit: cover;
+      display: block;
+      background: #1c1f26;
+    }
+    .hero-body {
+      padding: 22px 22px 24px;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tag-pill {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .book-title {
+      margin: 0;
+      font-size: 27px;
+      letter-spacing: 0.5px;
+      font-family: var(--reader-font);
+    }
+    .book-subtitle {
+      margin: 5px 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .book-tagline {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text);
+      opacity: 0.9;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .stats-text {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .primary-cta {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+    .primary-cta:active { transform: scale(0.98); }
+
+    .toc-section-title {
+      margin: 28px 4px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 10px;
+    }
+    .toc-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.16s ease, transform 0.12s ease;
+    }
+    .toc-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .toc-item.is-current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .toc-item-title {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .toc-item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* 正文阅读视图 */
+    .reader-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 88px;
+      display: none;
+    }
+    .chapter-header {
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chapter-title {
+      margin: 0 0 10px;
+      font-family: var(--reader-font);
+      font-size: calc(var(--font-size) + 7px);
+      line-height: 1.38;
+      font-weight: 700;
+    }
+    .chapter-submeta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .chapter-content {
+      font-family: var(--reader-font);
+      font-size: var(--font-size);
+      line-height: var(--line-height);
+      letter-spacing: 0.02em;
+      word-break: break-word;
+    }
+    .chapter-content p {
+      margin: 0 0 1.05em;
+      text-indent: 2em;
+    }
+    .chapter-content h2 {
+      font-size: calc(var(--font-size) + 3px);
+      margin: 1.8em 0 0.8em;
+    }
+    .chapter-content blockquote {
+      margin: 1.2em 0;
+      padding: 10px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 8px 8px 0;
+    }
+    .scene-divider {
+      border: none;
+      border-top: 1px dashed var(--border);
+      margin: 2em auto;
+      width: 42%;
+    }
+    .scene-ellipsis {
+      text-align: center;
+      color: var(--muted);
+      margin: 1.4em 0;
+      letter-spacing: 0.3em;
+    }
+    .meter-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      text-indent: 0;
+    }
+
+    /* 章节轻小说插画与点击放大灯箱 */
+    .chapter-illust {
+      margin: 1.8em 0 2em;
+      text-align: center;
+    }
+    .chapter-illust img {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: block;
+      cursor: zoom-in;
+      background: var(--surface);
+    }
+    .illust-caption {
+      margin-top: 9px;
+      font-family: var(--ui-font);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(10, 12, 16, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(1100px, 96vw);
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-cap {
+      margin-top: 12px;
+      color: #D8D5CE;
+      font-size: 13.5px;
+      text-align: center;
+      max-width: 680px;
+    }
+
+    .chapter-nav {
+      margin-top: 44px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+    }
+    .nav-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-btn.primary-next {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* 抽屉与设置面板 */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 80;
+      display: none;
+    }
+    .backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      width: min(360px, 86vw);
+      background: var(--card);
+      z-index: 85;
+      transform: translateX(-102%);
+      transition: transform 0.24s ease;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+    .drawer-list {
+      overflow-y: auto;
+      padding: 10px 12px 28px;
+      flex: 1;
+    }
+    .drawer-item {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      padding: 12px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+    }
+    .drawer-item:hover { background: var(--surface); }
+    .drawer-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .settings-sheet {
+      position: fixed;
+      right: 16px;
+      top: 60px;
+      width: min(330px, calc(100vw - 32px));
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      z-index: 86;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .settings-sheet.open { display: block; }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .setting-row:last-child { margin-bottom: 0; }
+    .setting-label {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .theme-dots {
+      display: flex;
+      gap: 10px;
+    }
+    .theme-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+    }
+    .theme-dot.active {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .seg-group {
+      display: flex;
+      gap: 6px;
+    }
+    .seg-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .book-title { font-size: 23px; }
+      .hero-body { padding: 18px 16px 20px; }
+      .reader-wrap { padding: 22px 16px 80px; }
+      .toc-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <button class="brand-btn" id="btn-home" title="返回封面目录">♠ 世界巡回魔术师</button>
+      <div class="top-chapter-label" id="top-chapter-label">目录</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-toc">目录</button>
+        <button class="icon-btn" id="btn-settings">Aa 设置</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-wrap" id="home-view">
+    <section class="hero-card">
+      <img class="hero-banner" id="hero-banner" src="./assets/banner.jpg" alt="世界巡回魔术师" onerror="this.style.display='none'" />
+      <div class="hero-body">
+        <div class="tag-row" id="tag-row"></div>
+        <h1 class="book-title" id="book-title">世界巡回魔术师</h1>
+        <div class="book-subtitle" id="book-subtitle"></div>
+        <p class="book-tagline" id="book-tagline"></p>
+        <div class="meta-bar">
+          <div class="stats-text" id="book-stats"></div>
+          <button class="primary-cta" id="btn-continue">开始阅读 第一章</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="toc-section-title">
+      <span>正文目录</span>
+      <span class="stats-text" id="updated-at"></span>
+    </div>
+    <div class="toc-grid" id="home-toc"></div>
+  </main>
+
+  <article class="reader-wrap" id="reader-view">
+    <header class="chapter-header">
+      <h1 class="chapter-title" id="chapter-title"></h1>
+      <div class="chapter-submeta" id="chapter-submeta"></div>
+    </header>
+    <div class="chapter-content" id="chapter-content"></div>
+    <nav class="chapter-nav">
+      <button class="nav-btn" id="btn-prev">← 上一章</button>
+      <button class="nav-btn" id="btn-mid-toc">目录</button>
+      <button class="nav-btn primary-next" id="btn-next">下一章 →</button>
+    </nav>
+  </article>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="" />
+    <div class="lightbox-cap" id="lightbox-cap"></div>
+  </div>
+
+  <aside class="drawer" id="toc-drawer">
+    <div class="drawer-head">
+      <span>章节目录</span>
+      <button class="icon-btn" id="btn-close-drawer">关闭</button>
+    </div>
+    <div class="drawer-list" id="drawer-toc"></div>
+  </aside>
+
+  <div class="settings-sheet" id="settings-sheet">
+    <div class="setting-row">
+      <span class="setting-label">阅读背景</span>
+      <div class="theme-dots">
+        <button class="theme-dot" data-set-theme="sepia" style="background:#F5EFE4" title="羊皮护眼"></button>
+        <button class="theme-dot" data-set-theme="light" style="background:#FFFFFF" title="素白日间"></button>
+        <button class="theme-dot" data-set-theme="green" style="background:#E5EFE6" title="松石豆绿"></button>
+        <button class="theme-dot" data-set-theme="dark" style="background:#1A1D22" title="深海夜间"></button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">字号大小</span>
+      <div class="seg-group">
+        <button class="seg-btn" id="font-dec">A-</button>
+        <span class="seg-btn" id="font-val" style="pointer-events:none">18</span>
+        <button class="seg-btn" id="font-inc">A+</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">正文字体</span>
+      <div class="seg-group">
+        <button class="seg-btn" data-set-font="serif">书宋衬线</button>
+        <button class="seg-btn" data-set-font="sans">现代黑体</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data/book.js"></script>
+  <script>
+    (function () {
+      const DATA = window.BOOK_DATA || { meta: {}, chapters: [] };
+      const STORAGE_KEY = "wtm_reader_prefs_v1";
+      const THEME_COLORS = {
+        sepia: "#F5EFE4",
+        light: "#F8F9FA",
+        green: "#E5EFE6",
+        dark: "#15171A"
+      };
+
+      let state = {
+        theme: "sepia",
+        fontSize: 18,
+        fontFamily: "serif",
+        lastChapter: 1,
+        scrollMap: {},
+        readSet: {}
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        state = Object.assign(state, saved);
+      } catch (e) {}
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      const chapters = DATA.chapters || [];
+      const byNum = {};
+      chapters.forEach((c, idx) => { c.index = idx; byNum[c.num] = c; });
+
+      const homeView = document.getElementById("home-view");
+      const readerView = document.getElementById("reader-view");
+      const topbar = document.getElementById("topbar");
+      const topLabel = document.getElementById("top-chapter-label");
+      const progressBar = document.getElementById("progress-bar");
+      const drawer = document.getElementById("toc-drawer");
+      const settingsSheet = document.getElementById("settings-sheet");
+      const backdrop = document.getElementById("backdrop");
+
+      function applyPrefs() {
+        if (state.theme === "sepia") {
+          document.documentElement.removeAttribute("data-theme");
+        } else {
+          document.documentElement.setAttribute("data-theme", state.theme);
+        }
+        document.documentElement.setAttribute("data-font", state.fontFamily);
+        document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+        document.getElementById("font-val").textContent = state.fontSize;
+        const metaColor = document.getElementById("meta-theme-color");
+        if (metaColor) metaColor.setAttribute("content", THEME_COLORS[state.theme] || "#F5EFE4");
+
+        document.querySelectorAll("[data-set-theme]").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-set-theme") === state.theme);
+        });
+        document.querySelectorAll("[data-set-font]").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-set-font") === state.fontFamily);
+        });
+      }
+
+      function renderHome() {
+        document.getElementById("book-title").textContent = DATA.meta.title || "世界巡回魔术师";
+        document.getElementById("book-subtitle").textContent = DATA.meta.subtitle ? "又名《" + DATA.meta.subtitle + "》" : "";
+        document.getElementById("book-tagline").textContent = DATA.meta.tagline || "";
+        document.getElementById("updated-at").textContent = DATA.updatedAt ? "更新于 " + DATA.updatedAt : "";
+
+        const tagRow = document.getElementById("tag-row");
+        tagRow.innerHTML = "";
+        (DATA.meta.tags || []).forEach(t => {
+          const span = document.createElement("span");
+          span.className = "tag-pill";
+          span.textContent = t;
+          tagRow.appendChild(span);
+        });
+
+        const totalWords = DATA.totalChars || 0;
+        const wan = (totalWords / 10000).toFixed(1);
+        document.getElementById("book-stats").textContent =
+          "已更新 " + chapters.length + " 章 · 共 " + wan + " 万字";
+
+        const targetCh = byNum[state.lastChapter] || chapters[0];
+        const btnCont = document.getElementById("btn-continue");
+        if (targetCh) {
+          const hasHistory = Boolean(state.readSet && state.readSet[targetCh.num]);
+          btnCont.textContent = (hasHistory ? "继续阅读 · 第 " : "开始阅读 · 第 ") + targetCh.num + " 章";
+          btnCont.onclick = () => openChapter(targetCh.num, true);
+        }
+
+        const homeToc = document.getElementById("home-toc");
+        const drawerToc = document.getElementById("drawer-toc");
+        homeToc.innerHTML = "";
+        drawerToc.innerHTML = "";
+
+        chapters.forEach(ch => {
+          const card = document.createElement("button");
+          card.className = "toc-item" + (ch.num === state.lastChapter ? " is-current" : "");
+          card.innerHTML =
+            '<span class="toc-item-title">' + ch.title + "</span>" +
+            '<span class="toc-item-meta">' + ch.pureChars + " 字</span>";
+          card.onclick = () => openChapter(ch.num, false);
+          homeToc.appendChild(card);
+
+          const dItem = document.createElement("button");
+          dItem.className = "drawer-item" + (ch.num === currentOpenNum ? " active" : "");
+          dItem.dataset.chNum = ch.num;
+          dItem.innerHTML =
+            "<span>" + ch.title + "</span>" +
+            '<span class="toc-item-meta">' + (state.readSet[ch.num] ? "已读" : "") + "</span>";
+          dItem.onclick = () => {
+            closeOverlays();
+            openChapter(ch.num, false);
+          };
+          drawerToc.appendChild(dItem);
+        });
+      }
+
+      let currentOpenNum = null;
+
+      function showHome() {
+        currentOpenNum = null;
+        readerView.style.display = "none";
+        homeView.style.display = "block";
+        topLabel.textContent = "封面与目录";
+        progressBar.style.width = "0%";
+        topbar.classList.remove("hidden-bar");
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+        renderHome();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function openChapter(num, restoreScroll) {
+        const ch = byNum[num];
+        if (!ch) return;
+        currentOpenNum = num;
+        state.lastChapter = num;
+        state.readSet[num] = 1;
+        saveState();
+
+        homeView.style.display = "none";
+        readerView.style.display = "block";
+        document.getElementById("chapter-title").textContent = ch.title;
+        document.getElementById("chapter-submeta").textContent =
+          "第 " + ch.num + " / " + chapters.length + " 章 · 本章 " + ch.pureChars + " 字";
+        document.getElementById("chapter-content").innerHTML = ch.html;
+        topLabel.textContent = ch.title;
+        topbar.classList.remove("hidden-bar");
+
+        const prevCh = chapters[ch.index - 1];
+        const nextCh = chapters[ch.index + 1];
+        const btnPrev = document.getElementById("btn-prev");
+        const btnNext = document.getElementById("btn-next");
+
+        btnPrev.disabled = !prevCh;
+        btnPrev.onclick = () => prevCh && openChapter(prevCh.num, false);
+
+        btnNext.disabled = !nextCh;
+        btnNext.textContent = nextCh ? "下一章 →" : "已是最新章";
+        btnNext.onclick = () => nextCh && openChapter(nextCh.num, false);
+
+        document.querySelectorAll(".drawer-item").forEach(el => {
+          el.classList.toggle("active", Number(el.dataset.chNum) === num);
+        });
+
+        const targetHash = "#ch-" + num;
+        if (location.hash !== targetHash) {
+          history.pushState(null, "", targetHash);
+        }
+
+        requestAnimationFrame(() => {
+          const ratio = restoreScroll ? (state.scrollMap[num] || 0) : 0;
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          window.scrollTo({ top: ratio * maxScroll, behavior: "instant" });
+          updateScrollProgress();
+        });
+      }
+
+      function closeOverlays() {
+        drawer.classList.remove("open");
+        settingsSheet.classList.remove("open");
+        backdrop.classList.remove("open");
+      }
+
+      document.getElementById("btn-home").onclick = showHome;
+      document.getElementById("btn-toc").onclick = () => {
+        settingsSheet.classList.remove("open");
+        drawer.classList.add("open");
+        backdrop.classList.add("open");
+      };
+      document.getElementById("btn-mid-toc").onclick = () => {
+        drawer.classList.add("open");
+        backdrop.classList.add("open");
+      };
+      document.getElementById("btn-close-drawer").onclick = closeOverlays;
+      backdrop.onclick = closeOverlays;
+
+      document.getElementById("btn-settings").onclick = (e) => {
+        e.stopPropagation();
+        drawer.classList.remove("open");
+        backdrop.classList.remove("open");
+        settingsSheet.classList.toggle("open");
+      };
+      document.addEventListener("click", (e) => {
+        if (settingsSheet.classList.contains("open") &&
+            !settingsSheet.contains(e.target) &&
+            e.target.id !== "btn-settings") {
+          settingsSheet.classList.remove("open");
+        }
+      });
+
+      document.querySelectorAll("[data-set-theme]").forEach(btn => {
+        btn.onclick = () => {
+          state.theme = btn.getAttribute("data-set-theme");
+          saveState();
+          applyPrefs();
+        };
+      });
+      document.querySelectorAll("[data-set-font]").forEach(btn => {
+        btn.onclick = () => {
+          state.fontFamily = btn.getAttribute("data-set-font");
+          saveState();
+          applyPrefs();
+        };
+      });
+      document.getElementById("font-dec").onclick = () => {
+        state.fontSize = Math.max(14, state.fontSize - 1);
+        saveState();
+        applyPrefs();
+      };
+      document.getElementById("font-inc").onclick = () => {
+        state.fontSize = Math.min(26, state.fontSize + 1);
+        saveState();
+        applyPrefs();
+      };
+
+      let lastY = 0;
+      let saveTimer = null;
+      function updateScrollProgress() {
+        if (!currentOpenNum) return;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const y = Math.max(0, window.scrollY);
+        const pct = Math.min(1, y / maxScroll);
+        progressBar.style.width = (pct * 100).toFixed(1) + "%";
+
+        if (y > 120 && y > lastY + 8 && !settingsSheet.classList.contains("open")) {
+          topbar.classList.add("hidden-bar");
+        } else if (y < lastY - 8 || y < 60) {
+          topbar.classList.remove("hidden-bar");
+        }
+        lastY = y;
+
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          if (currentOpenNum) {
+            state.scrollMap[currentOpenNum] = Number(pct.toFixed(4));
+            saveState();
+          }
+        }, 250);
+      }
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+
+      document.addEventListener("keydown", (e) => {
+        if (!currentOpenNum) return;
+        const ch = byNum[currentOpenNum];
+        if (!ch) return;
+        if (e.key === "ArrowLeft" && chapters[ch.index - 1]) {
+          openChapter(chapters[ch.index - 1].num, false);
+        } else if (e.key === "ArrowRight" && chapters[ch.index + 1]) {
+          openChapter(chapters[ch.index + 1].num, false);
+        }
+      });
+
+      function routeFromHash() {
+        const m = (location.hash || "").match(/^#ch-(\d+)$/);
+        if (m && byNum[Number(m[1])]) {
+          openChapter(Number(m[1]), true);
+        } else {
+          showHome();
+        }
+      }
+      window.addEventListener("popstate", routeFromHash);
+
+      applyPrefs();
+      renderHome();
+      routeFromHash();
+
+      window.openLightbox = function (src, cap) {
+        const lb = document.getElementById("lightbox");
+        document.getElementById("lightbox-img").src = src;
+        document.getElementById("lightbox-cap").textContent = cap || "";
+        lb.classList.add("open");
+      };
+    })();
+  </script>
+</body>
+</html>
